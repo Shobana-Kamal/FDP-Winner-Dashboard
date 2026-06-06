@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>WINNERS OF FDP</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+--gold:#FFD700;
+--silver:#C0C0C0;
+--bronze:#CD7F32;
+--glass:rgba(255,255,255,.08);
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#000;
+color:#fff;
+overflow-x:hidden;
+min-height:100vh;
+}
+
+/* Background */
+
+.flowers,
+.balloons{
+position:fixed;
+inset:0;
+pointer-events:none;
+overflow:hidden;
+z-index:0;
+}
+
+.flower,
+.balloon{
+position:absolute;
+animation:float linear infinite;
+opacity:.4;
+}
+
+.balloon{
+font-size:45px;
+}
+
+.flower{
+font-size:28px;
+}
+
+@keyframes float{
+from{
+transform:translateY(110vh) rotate(0deg);
+}
+to{
+transform:translateY(-150px) rotate(360deg);
+}
+}
+
+/* Layout */
+
+.container{
+position:relative;
+z-index:10;
+max-width:1400px;
+margin:auto;
+padding:30px;
+}
+
+.header{
+text-align:center;
+margin-bottom:30px;
+}
+
+.header h1{
+font-size:4rem;
+font-weight:800;
+color:var(--gold);
+text-shadow:
+0 0 20px gold,
+0 0 40px gold;
+}
+
+.subtitle{
+font-size:1.3rem;
+margin-top:10px;
+}
+
+/* Board */
+
+.board{
+background:var(--glass);
+backdrop-filter:blur(18px);
+border:1px solid rgba(255,255,255,.1);
+padding:30px;
+border-radius:30px;
+box-shadow:
+0 0 40px rgba(255,215,0,.15);
+}
+
+/* Form */
+
+.form-grid{
+display:grid;
+grid-template-columns:1fr 200px auto;
+gap:15px;
+margin-bottom:30px;
+}
+
+input,
+select{
+padding:15px;
+border:none;
+border-radius:15px;
+font-size:16px;
+}
+
+button{
+border:none;
+cursor:pointer;
+font-weight:600;
+transition:.3s;
+}
+
+.add-btn{
+background:#00C853;
+color:white;
+border-radius:15px;
+}
+
+.add-btn:hover{
+transform:scale(1.05);
+}
+
+/* Leaderboard */
+
+.leaderboard{
+display:grid;
+grid-template-columns:
+repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+.card{
+height:220px;
+border-radius:25px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+position:relative;
+transition:.4s;
+overflow:hidden;
+}
+
+.card:hover{
+transform:translateY(-10px);
+}
+
+.rank{
+position:absolute;
+top:10px;
+right:15px;
+font-size:30px;
+}
+
+.team{
+font-size:1.3rem;
+font-weight:700;
+}
+
+.score{
+font-size:3rem;
+font-weight:800;
+margin-top:10px;
+}
+
+/* Rank Colors */
+
+.rank1{
+background:linear-gradient(
+135deg,
+#FFD700,
+#FFEA00);
+color:black;
+box-shadow:0 0 40px gold;
+}
+
+.rank2{
+background:linear-gradient(
+135deg,
+#C0C0C0,
+#ECECEC);
+color:black;
+}
+
+.rank3{
+background:linear-gradient(
+135deg,
+#CD7F32,
+#F4A460);
+color:black;
+}
+
+.rankOther{
+background:linear-gradient(
+135deg,
+#4F46E5,
+#7C3AED);
+}
+
+/* Controls */
+
+.controls{
+margin-top:35px;
+display:flex;
+justify-content:center;
+gap:15px;
+flex-wrap:wrap;
+}
+
+.reload-btn{
+padding:14px 25px;
+background:#1E88E5;
+color:white;
+border-radius:15px;
+}
+
+.clear-btn{
+padding:14px 25px;
+background:#E53935;
+color:white;
+border-radius:15px;
+}
+
+.error{
+color:#ff5252;
+text-align:center;
+margin-bottom:15px;
+font-weight:600;
+}
+
+/* Mobile */
+
+@media(max-width:768px){
+
+.header h1{
+font-size:2.3rem;
+}
+
+.form-grid{
+grid-template-columns:1fr;
+}
+
+.card{
+height:180px;
+}
+
+.score{
+font-size:2rem;
+}
+}
+
+</style>
+</head>
+<body>
+
+<div class="flowers" id="flowers"></div>
+<div class="balloons" id="balloons"></div>
+
+<div class="container">
+
+<div class="header">
+<h1>🏆 WINNERS OF FDP</h1>
+<div class="subtitle">
+SECE Faculty Development Program Score Board
+</div>
+</div>
+
+<div class="board">
+
+<div class="error" id="error"></div>
+
+<div class="form-grid">
+
+<input
+id="team"
+placeholder="Enter Team Name">
+
+<select id="points">
+<option value="">Select Points</option>
+<option value="20">20</option>
+<option value="30">30</option>
+<option value="40">40</option>
+</select>
+
+<button
+class="add-btn"
+onclick="addScore()">
+Add Score
+</button>
+
+</div>
+
+<div
+class="leaderboard"
+id="leaderboard">
+</div>
+
+<div class="controls">
+
+<button
+class="reload-btn"
+onclick="reloadBoard()">
+🔄 Reload Data
+</button>
+
+<button
+class="clear-btn"
+onclick="clearBoard()">
+🗑 Clear Data
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* Flowers */
+
+const flowers =
+document.getElementById("flowers");
+
+for(let i=0;i<35;i++){
+
+const el=document.createElement("div");
+el.className="flower";
+el.innerHTML="🌼";
+
+el.style.left=Math.random()*100+"%";
+el.style.animationDuration=
+(10+Math.random()*15)+"s";
+
+el.style.fontSize=
+(20+Math.random()*20)+"px";
+
+flowers.appendChild(el);
+}
+
+/* Balloons */
+
+function launchBalloons(){
+
+const container=
+document.getElementById("balloons");
+
+for(let i=0;i<20;i++){
+
+const balloon=
+document.createElement("div");
+
+balloon.className="balloon";
+
+const emojis=[
+"🎈","🎈","🎈",
+"🎉","🎊"
+];
+
+balloon.innerHTML=
+emojis[
+Math.floor(
+Math.random()*emojis.length
+)
+];
+
+balloon.style.left=
+Math.random()*100+"%";
+
+balloon.style.animationDuration=
+(4+Math.random()*4)+"s";
+
+container.appendChild(balloon);
+
+setTimeout(()=>{
+balloon.remove();
+},7000);
+
+}
+}
+
+/* Storage */
+
+let teams=
+JSON.parse(
+localStorage.getItem("fdpTeams")
+)||[];
+
+/* Save */
+
+function save(){
+localStorage.setItem(
+"fdpTeams",
+JSON.stringify(teams)
+);
+}
+
+/* Add Score */
+
+function addScore(){
+
+const teamName=
+document.getElementById("team")
+.value.trim();
+
+const points=
+Number(
+document.getElementById("points")
+.value
+);
+
+const error=
+document.getElementById("error");
+
+error.textContent="";
+
+if(!teamName){
+error.textContent=
+"Please enter Team Name";
+return;
+}
+
+if(!points){
+error.textContent=
+"Please select points";
+return;
+}
+
+/* Same Team Logic */
+
+const existing=
+teams.find(
+t=>t.name.toLowerCase()
+===teamName.toLowerCase()
+);
+
+if(existing){
+
+existing.points+=points;
+
+}else{
+
+teams.push({
+name:teamName,
+points:points
+});
+
+}
+
+save();
+renderBoard();
+launchBalloons();
+
+document.getElementById("team").value="";
+document.getElementById("points").value="";
+}
+
+/* Render */
+
+function renderBoard(){
+
+const board=
+document.getElementById(
+"leaderboard"
+);
+
+board.innerHTML="";
+
+teams.sort(
+(a,b)=>b.points-a.points
+);
+
+teams.forEach((team,index)=>{
+
+let card=
+document.createElement("div");
+
+let cls="rankOther";
+let medal="";
+
+if(index===0){
+cls="rank1";
+medal="🥇";
+}
+else if(index===1){
+cls="rank2";
+medal="🥈";
+}
+else if(index===2){
+cls="rank3";
+medal="🥉";
+}
+
+card.className=
+`card ${cls}`;
+
+card.innerHTML=`
+<div class="rank">
+${medal}
+</div>
+
+<div class="team">
+${team.name}
+</div>
+
+<div class="score">
+${team.points}
+</div>
+`;
+
+board.appendChild(card);
+
+});
+}
+
+/* Reload */
+
+function reloadBoard(){
+
+teams=
+JSON.parse(
+localStorage.getItem("fdpTeams")
+)||[];
+
+renderBoard();
+
+launchBalloons();
+}
+
+/* Clear */
+
+function clearBoard(){
+
+if(confirm(
+"Clear all leaderboard data?"
+)){
+
+localStorage.removeItem(
+"fdpTeams"
+);
+
+teams=[];
+
+renderBoard();
+}
+}
+
+renderBoard();
+
+</script>
+
+</body>
+</html>
